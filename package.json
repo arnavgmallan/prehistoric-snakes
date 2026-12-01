@@ -1,0 +1,23 @@
+{
+  "name": "prehistoric-snakes",
+  "version": "1.0.0",
+  "description": "Realistic 3D Prehistoric Snakes Ambush & Camouflage Game for Desktop and iPad",
+  "type": "module",
+  "author": "Arnav <arnav.mallan@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arnavgmallan/prehistoric-snakes.git"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "three": "^0.186.0"
+  },
+  "devDependencies": {
+    "vite": "^8.3.0"
+  }
+}

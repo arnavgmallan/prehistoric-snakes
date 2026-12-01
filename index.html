@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0b1d14">
+  <title>Prehistoric Snakes 3D — Ambush Legends</title>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Floating Left-Thumb Virtual Joystick -->
+  <div id="joystick-zone">
+    <div id="joystick-base">
+      <div id="joystick-knob"></div>
+    </div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hud hidden">
+    <div class="top-bar">
+      <div class="top-left">
+        <div class="snake-badge">
+          <span class="snake-badge-icon" id="hud-snake-icon">🐍</span>
+          <div>
+            <b id="hud-snake-name">Titanoboa</b>
+            <small id="hud-snake-era">60 Ma • Colombia</small>
+          </div>
+        </div>
+        <button id="btn-mode-switch" class="pill-btn mode-pill" title="Switch Age/Difficulty Mode">
+          🌿 Explorer Mode
+        </button>
+        <button id="btn-autostrike" class="pill-btn auto-pill" title="Auto-Strike when camouflaged prey comes close">
+          ⚡ Auto-Strike: ON
+        </button>
+      </div>
+
+      <!-- Center Stealth / Ambush Radar -->
+      <div class="ambush-hud" id="ambush-hud">
+        <div class="camo-meter-wrap">
+          <span class="camo-dot" id="camo-dot"></span>
+          <span id="camo-status-text">Visible — Stop or tap HIDE to Camouflage</span>
+        </div>
+        <div class="scent-line">
+          <span id="scent-arrow">➤</span>
+          <span id="scent-text">Scanning prehistoric basin...</span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div class="stats-row">
+          <div class="stat-pill" id="stat-prey">🦴 Prey: 0 / 8</div>
+          <div class="stat-pill" id="stat-length">📏 13.0m</div>
+          <div class="stat-pill" id="stat-score">⭐ 0</div>
+          <button id="btn-guide-hud" class="icon-btn" title="Fossil Field Guide">📖</button>
+          <button id="btn-camera" class="icon-btn" title="Change Camera Angle">🎥</button>
+          <button id="btn-sound" class="icon-btn" title="Toggle Sound">🔊</button>
+          <button id="btn-fullscreen" class="icon-btn" title="Fullscreen">⛶</button>
+          <button id="btn-menu" class="icon-btn" title="Snake Select Menu">🏠</button>
+        </div>
+        <div class="minimap-box">
+          <canvas id="minimap" width="112" height="112"></canvas>
+          <span>BASIN RADAR</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Controls: Ergonomic for iPad & Desktop -->
+    <div class="bottom-bar">
+      <div class="left-pad-area">
+        <div class="dpad" id="touch-dpad">
+          <div class="dpad-empty"></div>
+          <button class="dpad-btn" data-dir="up" aria-label="Forward">▲</button>
+          <div class="dpad-empty"></div>
+          <button class="dpad-btn" data-dir="left" aria-label="Turn Left">◀</button>
+          <button class="dpad-btn" data-dir="down" aria-label="Slow">▼</button>
+          <button class="dpad-btn" data-dir="right" aria-label="Turn Right">▶</button>
+        </div>
+        <div class="control-tip">Drag anywhere left or use arrows to slither</div>
+      </div>
+
+      <div class="center-bars">
+        <div class="gauge-row">
+          <span class="gauge-label">🌿 CAMO</span>
+          <div class="gauge-track"><div class="gauge-fill camo-fill" id="camo-bar"></div></div>
+          <span class="gauge-val" id="camo-pct">0%</span>
+        </div>
+        <div class="gauge-row">
+          <span class="gauge-label">⚡ ENERGY</span>
+          <div class="gauge-track"><div class="gauge-fill stamina-fill" id="stamina-bar"></div></div>
+          <span class="gauge-val" id="stamina-pct">100%</span>
+        </div>
+        <div class="controls-legend" id="controls-legend">
+          Hold still or press <b>HIDE (C)</b> to camouflage • Wait for prey • Tap <b>STRIKE (Space)</b>!
+        </div>
+      </div>
+
+      <div class="right-actions">
+        <button id="btn-strike" class="action-btn strike-btn">
+          <span class="btn-emoji">⚡</span>
+          <span class="btn-text">
+            <b>STRIKE!</b>
+            <small id="strike-sub">Ambush Lunge</small>
+          </span>
+        </button>
+        <div class="secondary-actions">
+          <button id="btn-camo" class="action-btn camo-btn">
+            <span>🌿</span> <b id="camo-btn-label">HIDE</b>
+          </button>
+          <button id="btn-scent" class="action-btn scent-btn">
+            <span>👅</span> <b>SNIFF</b>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feed -->
+  <div id="toast-container"></div>
+
+  <!-- Start / Species Selection Screen -->
+  <div id="menu-overlay" class="overlay">
+    <div class="menu-card">
+      <div class="menu-header">
+        <div>
+          <span class="eyebrow">CENOZOIC AMBUSH SIMULATOR • 3D</span>
+          <h1>🐍 Prehistoric Snakes</h1>
+          <p class="subtitle">Choose your ancient serpent. Blend into mud, ferns &amp; water — wait until prey comes close — then <b>STRIKE!</b></p>
+        </div>
+        <button id="btn-field-guide" class="guide-open-btn">📖 Fossil Field Guide</button>
+      </div>
+
+      <!-- Age-Inclusive Play Style Selector -->
+      <div class="playstyle-row">
+        <button class="style-chip selected" data-mode="explorer">
+          <b>🌿 Explorer Mode (Ages 5–12 &amp; Relaxed)</b>
+          <small>Auto-camouflage when still • Optional Auto-Strike when prey is near • Gentle prey</small>
+        </button>
+        <button class="style-chip" data-mode="apex">
+          <b>🔥 Apex Predator Mode (Ages 13–46+)</b>
+          <small>Tactical stealth timing • Keen-eyed prey flee fast • Ambush multipliers &amp; Megalania rival</small>
+        </button>
+      </div>
+
+      <!-- 5 Prehistoric Snakes Grid -->
+      <div class="species-grid" id="species-grid"></div>
+
+      <div class="menu-footer">
+        <div class="selected-preview-bar" id="selected-preview-bar"></div>
+        <button id="btn-start-hunt" class="primary-cta">
+          🐍 ENTER PREHISTORIC BASIN
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Round Complete / Victory Overlay -->
+  <div id="end-overlay" class="overlay hidden">
+    <div class="end-card">
+      <div class="end-crown" id="end-crown">🏆</div>
+      <h2 id="end-title">Apex Ambush Legend!</h2>
+      <p id="end-desc">Your prehistoric serpent ruled the basin.</p>
+      <div class="end-stats" id="end-stats"></div>
+      <div class="end-buttons">
+        <button id="btn-play-again" class="primary-cta">🐍 Hunt Again</button>
+        <button id="btn-choose-snake" class="secondary-cta">🔄 Switch Snake</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fossil Field Guide Modal -->
+  <div id="guide-overlay" class="overlay hidden">
+    <div class="guide-card">
+      <div class="guide-header">
+        <h2>📖 Prehistoric Snakes Field Guide</h2>
+        <button id="btn-close-guide" class="icon-btn">✕</button>
+      </div>
+      <p class="guide-intro">All 5 extinct constrictors and madtsoiid giants featured in the game, based on real fossil discoveries:</p>
+      <div id="guide-list" class="guide-list"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
